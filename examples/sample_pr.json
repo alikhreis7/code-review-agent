@@ -1,0 +1,61 @@
+{
+  "action": "opened",
+  "number": 42,
+  "pull_request": {
+    "id": 123456789,
+    "number": 42,
+    "title": "Add user authentication feature",
+    "body": "## Summary\nThis PR adds user authentication using JWT tokens.\n\n## Changes\n- Added login/logout endpoints\n- Added JWT token generation\n- Added auth middleware\n\n## Testing\n- Unit tests added\n- Manual testing completed",
+    "state": "open",
+    "html_url": "https://github.com/example/repo/pull/42",
+    "diff_url": "https://github.com/example/repo/pull/42.diff",
+    "patch_url": "https://github.com/example/repo/pull/42.patch",
+    "user": {
+      "login": "developer",
+      "id": 12345,
+      "avatar_url": "https://avatars.githubusercontent.com/u/12345",
+      "html_url": "https://github.com/developer",
+      "type": "User"
+    },
+    "head": {
+      "ref": "feature/user-auth",
+      "sha": "abc123def456",
+      "repo": {
+        "full_name": "example/repo"
+      }
+    },
+    "base": {
+      "ref": "main",
+      "sha": "789xyz012",
+      "repo": {
+        "full_name": "example/repo"
+      }
+    },
+    "created_at": "2024-01-15T10:00:00Z",
+    "updated_at": "2024-01-15T12:30:00Z",
+    "merged_at": null,
+    "draft": false,
+    "mergeable": true,
+    "changed_files": 5,
+    "additions": 250,
+    "deletions": 30
+  },
+  "repository": {
+    "id": 987654321,
+    "name": "repo",
+    "full_name": "example/repo",
+    "private": false,
+    "html_url": "https://github.com/example/repo",
+    "description": "Example repository for code review",
+    "default_branch": "main",
+    "language": "Python"
+  },
+  "sender": {
+    "login": "developer",
+    "id": 12345,
+    "type": "User"
+  },
+  "installation": {
+    "id": 11111111
+  }
+}

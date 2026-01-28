@@ -1,0 +1,123 @@
+version: '3.8'
+
+services:
+  # =============================================================================
+  # Code Review Agent API
+  # =============================================================================
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENV=production
+      - REDIS_URL=redis://redis:6379/0
+      - OTEL_ENDPOINT=http://jaeger:4317
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    volumes:
+      - ./secrets:/secrets:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # =============================================================================
+  # Celery Worker for Background Tasks
+  # =============================================================================
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: celery -A src.worker worker --loglevel=info --concurrency=4
+    environment:
+      - APP_ENV=production
+      - REDIS_URL=redis://redis:6379/0
+      - OTEL_ENDPOINT=http://jaeger:4317
+    env_file:
+      - .env
+    depends_on:
+      - redis
+    volumes:
+      - ./secrets:/secrets:ro
+    restart: unless-stopped
+
+  # =============================================================================
+  # Celery Beat for Scheduled Tasks
+  # =============================================================================
+  beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: celery -A src.worker beat --loglevel=info
+    environment:
+      - APP_ENV=production
+      - REDIS_URL=redis://redis:6379/0
+    env_file:
+      - .env
+    depends_on:
+      - redis
+      - worker
+    restart: unless-stopped
+
+  # =============================================================================
+  # Redis (Message Broker & Cache)
+  # =============================================================================
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # =============================================================================
+  # Jaeger (Distributed Tracing)
+  # =============================================================================
+  jaeger:
+    image: jaegertracing/all-in-one:1.53
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "4317:4317"    # OTLP gRPC
+      - "4318:4318"    # OTLP HTTP
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    restart: unless-stopped
+
+  # =============================================================================
+  # Flower (Celery Monitoring)
+  # =============================================================================
+  flower:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: celery -A src.worker flower --port=5555
+    ports:
+      - "5555:5555"
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    env_file:
+      - .env
+    depends_on:
+      - redis
+      - worker
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+
+networks:
+  default:
+    name: code-review-agent-network
