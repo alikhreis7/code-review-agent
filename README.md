@@ -1,4 +1,4 @@
-# 🤖 Code Review Agent
+# Code Review Agent
 
 <div align="center">
 
@@ -408,8 +408,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 <div align="center">
-
-**Built with ❤️ using AI**
 
 [⬆ Back to Top](#-code-review-agent)
 
